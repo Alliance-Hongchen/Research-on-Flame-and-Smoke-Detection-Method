@@ -221,22 +221,22 @@ def train(hyp, opt, device, callbacks):  # hyp is path/to/hyp.yaml or hyp dictio
                                        pad=0.5,
                                        prefix=colorstr('val: '))[0]
 
-        test_loader = create_dataloader(test_path,  # 使用测试集路径
-                                        imgsz,
-                                        batch_size // WORLD_SIZE,  # 或者保持与训练批次大小相同，根据需求调整
-                                        gs,
-                                        single_cls,
-                                        hyp=hyp,
-                                        cache=None if noval else opt.cache,  # 根据是否缓存测试集数据调整
-                                        rect=True,  # 保持与验证时相同的设置
-                                        rank=-1,
-                                        workers=workers * 2,  # 可能需要根据硬件资源调整工作线程数
-                                        pad=0.5,
-                                        prefix=colorstr('test: '),  # 更改日志前缀以反映正在加载的是测试数据
-                                        shuffle=False,  # 测试集一般不需打乱
-                                        # 其他特定于测试集的参数可以根据实际情况添加
-                                        )[0]
-        
+        test_loader = create_dataloader(
+            test_path,
+            imgsz,
+            batch_size // WORLD_SIZE,
+            gs,
+            single_cls,
+            hyp=hyp,
+            cache=None if noval else opt.cache,
+            rect=True,  # Use the same rectangular batching as validation.
+            rank=-1,
+            workers=workers * 2,
+            pad=0.5,
+            prefix=colorstr('test: '),
+            shuffle=False,  # Keep test samples in order.
+        )[0]
+
         if not resume:
             # if not opt.noautoanchor:
             #     check_anchors(dataset, model=model, thr=hyp['anchor_t'], imgsz=imgsz)  # run AutoAnchor
